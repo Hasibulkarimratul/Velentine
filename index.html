@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>For My Pookie ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;600&family=Dancing+Script:wght@600&family=Playfair+Display:ital,wght@1,600&display=swap');
+
+        :root {
+            --primary-pink: #ff4d6d;
+            --dark-pink: #c9184a;
+            --soft-pink: #ffb3c1;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('background.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            overflow: hidden;
+        }
+
+        /* 1. LOADER (Transparent/Glassy) */
+        #loader {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 10000; color: white; text-align: center;
+            padding: 20px;
+        }
+
+        .poem-container {
+            border-left: 2px solid var(--primary-pink);
+            padding-left: 20px;
+            margin-bottom: 40px;
+            animation: fadeIn 4s ease-in;
+        }
+
+        .poem-text {
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 1.8rem;
+            line-height: 2;
+            letter-spacing: 1px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 77, 109, 0.8);
+        }
+
+        /* 2. MAIN SITE */
+        #main-site {
+            display: none;
+            height: 100vh; width: 100vw;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .heart, .star {
+            position: fixed; pointer-events: none; z-index: 10;
+            animation: floatUp 5s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 3. PROPOSAL */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: center; width: 85%; max-width: 400px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .btn-wrap { position: relative; margin-top: 30px; height: 120px; width: 100%; }
+
+        button {
+            padding: 12px 25px; border-radius: 50px; border: none;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        #yesBtn { background: var(--primary-pink); color: white; position: absolute; left: 10%; }
+        #noBtn { background: #555; color: white; position: absolute; right: 10%; }
+
+        /* 4. WHEEL */
+        .wheel-container { position: relative; width: 260px; height: 260px; margin: 20px auto; }
+        #wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 5px solid white;
+            background: conic-gradient(#ff4d6d 0% 20%, #ff758f 20% 40%, #ff4d6d 40% 60%, #ff758f 60% 80%, #ff4d6d 80% 100%);
+            transition: transform 2s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        /* 5. PHOTO MODAL */
+        #photo-modal {
+            display:none; position:fixed; inset:0; 
+            background: #000; z-index:20000; 
+            flex-direction: column; justify-content:center; align-items:center;
+        }
+
+        #memory-photo {
+            width: 100vw; height: 100vh;
+            object-fit: contain; 
+            touch-action: pinch-zoom;
+        }
+
+        .back-btn {
+            position: absolute; top: 30px; right: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white; border: 1px solid white;
+            padding: 10px 20px; border-radius: 30px;
+            z-index: 20001; backdrop-filter: blur(5px);
+        }
+
+        /* 6. SECRET MESSAGE OVERLAY (FIXED SCROLL) */
+        #secret-overlay {
+            display: none; 
+            position: fixed; 
+            inset: 0;
+            background: radial-gradient(circle, #1a1a1a, #000);
+            z-index: 30000; 
+            overflow-y: auto; /* Allows scrolling */
+            -webkit-overflow-scrolling: touch;
+            padding: 80px 20px; /* Space at top and bottom */
+            text-align: center;
+        }
+
+        .decoding-text { 
+            font-family: 'Courier New', monospace; 
+            font-size: 1.2rem; 
+            color: var(--soft-pink);
+            margin-top: 20vh;
+        }
+
+        .letter {
+            display: none; 
+            max-width: 500px;
+            margin: 0 auto;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem; 
+            line-height: 1.8; 
+            color: #fff;
+            animation: slideUp 2s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="poem-container">
+            <div class="poem-text">
+                "প্রহর শেষের আলোয় রাঙা সেদিন চৈত্রমাস<br>
+                তোমার চোখে দেখেছিলাম আমার সর্বনাশ"
+            </div>
+        </div>
+        <button onclick="startApp()" style="background: var(--primary-pink); color: white; box-shadow: 0 0 20px var(--primary-pink);">Open for Pookie ❤️</button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="main-site">
+        <div id="proposal-section">
+            <div class="glass-card">
+                <h1 style="font-family: 'Playfair Display', serif; font-style: italic;">Happy Valentine's Day Pookie! ❤️</h1>
+                <p>Will you be my Valentine?</p>
+                <div class="btn-wrap">
+                    <button id="yesBtn" onmouseover="moveYes()" onclick="accepted()">YES!</button>
+                    <button id="noBtn" onmouseover="moveNo()">No</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-section" style="display: none;">
+            <div class="glass-card">
+                <h2>Our Memories ❤️</h2>
+                <p style="font-family: 'Hind Siliguri';">দেখি তোমাকে কিছুক্ষণ?</p>
+                <div class="wheel-container">
+                    <div id="wheel"></div>
+                </div>
+                <button onclick="spinWheel()" style="background: var(--primary-pink); color: white; width: 80%;">দেখো!</button>
+                <br>
+                <button id="finalBtn" onclick="triggerSecretReveal()" style="display:none; background:none; border: 1px solid var(--soft-pink); color: var(--soft-pink); margin-top: 20px;">A Secret for You 💌</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="photo-modal">
+        <button class="back-btn" onclick="closePhoto()">🔙 Go Back</button>
+        <img id="memory-photo" src="">
+    </div>
+
+    <div id="secret-overlay">
+        <div id="decoding" class="decoding-text">Decoding secret message...</div>
+        <div class="letter" id="finalLetter">
+            <p id="letterContent"></p>
+            <button onclick="closeSecret()" style="background:var(--primary-pink); color:white; margin-top:40px; padding: 12px 30px; margin-bottom: 50px;">Back to Memories</button>
+        </div>
+    </div>
+
+    <script>
+        const memories = [];
+        for (let i = 1; i <= 44; i++) { memories.push({ photo: `photo${i}.jpg` }); }
+
+        const secretMsg = `On this eve of Valentine's Day, I won't just say I love you...<br><br>
+        I need you, pookie and I owe you 😉<br>
+        I want to see you in your best form, flourishing with self-confidence solid as a rock, yet smiling and blushing like a rose in spring.<br><br>
+        Want to see you shine, be the idol, star girl in everyone's mind, respected by everyone and loved by all.<br><br>
+        I want to see you grow, glow, and become everything you're meant to be. Cook for me like a master chef :p stay with me as my pookie and be my happiness.<br><br>
+        Through our ups and downs, in chaos and calm, we stay together.<br><br>
+        I'll always see the soft, precious you, the one I love, the one I need... <br><br>forever you 💌.`;
+
+        let spinCount = 0;
+        let yesMoveCount = 0;
+
+        function startApp() {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('main-site').style.display = 'flex';
+            document.getElementById('bgMusic').play();
+            setInterval(createHeart, 400);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        function moveNo() {
+            const btn = document.getElementById('noBtn');
+            btn.style.left = Math.random() * 70 + '%';
+            btn.style.top = Math.random() * 70 + '%';
+        }
+
+        function moveYes() {
+            if (yesMoveCount < 3) {
+                const btn = document.getElementById('yesBtn');
+                btn.style.left = Math.random() * 70 + '%';
+                btn.style.top = Math.random() * 70 + '%';
+                yesMoveCount++;
+            }
+        }
+
+        function accepted() {
+            if (yesMoveCount >= 3) {
+                confetti({ particleCount: 150, spread: 70 });
+                document.getElementById('proposal-section').style.display = 'none';
+                document.getElementById('game-section').style.display = 'flex';
+            }
+        }
+
+        function spinWheel() {
+            const wheel = document.getElementById('wheel');
+            const rot = Math.floor(Math.random() * 360) + (1800 * (spinCount + 1));
+            wheel.style.transform = `rotate(${rot}deg)`;
+            spinCount++;
+
+            setTimeout(() => {
+                const mem = memories[Math.floor(Math.random() * memories.length)];
+                document.getElementById('memory-photo').src = mem.photo;
+                document.getElementById('photo-modal').style.display = 'flex';
+                if(spinCount >= 3) document.getElementById('finalBtn').style.display = 'inline-block';
+            }, 2000); 
+        }
+
+        function closePhoto() { document.getElementById('photo-modal').style.display = 'none'; }
+
+        function triggerSecretReveal() {
+            const music = document.getElementById('bgMusic');
+            music.currentTime = 0;
+            music.play();
+
+            document.getElementById('secret-overlay').style.display = 'block';
+            document.getElementById('secret-overlay').scrollTop = 0; // Start at top
+            
+            const starInterval = setInterval(() => {
+                if(document.getElementById('secret-overlay').style.display === 'none') {
+                    clearInterval(starInterval);
+                    return;
+                }
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.innerHTML = '✨';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.getElementById('secret-overlay').appendChild(star);
+                setTimeout(() => star.remove(), 2000);
+            }, 150);
+
+            setTimeout(() => {
+                document.getElementById('decoding').style.display = 'none';
+                const letter = document.getElementById('finalLetter');
+                letter.style.display = 'block';
+                document.getElementById('letterContent').innerHTML = secretMsg;
+                confetti({ particleCount: 100, spread: 80 });
+            }, 3000);
+        }
+
+        function closeSecret() {
+            document.getElementById('secret-overlay').style.display = 'none';
+            document.getElementById('decoding').style.display = 'block';
+            document.getElementById('finalLetter').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
